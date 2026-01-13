@@ -1,0 +1,23 @@
+fastq -o /home/kc22614/BS312COURSEWORK/ -1 normal_1_1.fastq.gz -2 tumour_1_1.fastq.gz
+fastqc -o /home/kc22614/BS312COURSEWORK/ -1 normal_1_1.fastq.gz -2 tumour_1_1.fastq.gz
+fastqc -o ~ /home/kc22614/BS312COURSEWORK/ -1 normal_1_2.fastq.gz -2 tumour_2_2.fastq.gz
+fastqc -o /home/kc22614/BS312COURSEWORK/ -1 normal_1_2.fastq.gz -2 tumour_2_2.fastq.gz
+fastqc -o /home/kc22614/BS312COURSEWORK/ -1 normal_2_1.fastq.gz -2 tumour_2_1.fastq.gz
+fastqc -o /home/kc22614/BS312COURSEWORK/ -1 normal_2_2.fastq.gz -2 tumour_2_2.fastq.gz
+fastqc -o /home/kc22614/BS312COURSEWORK/ -1 normal_3_1.fastq.gz -2 tumour_3_1.fastq.gz
+fastqc -o /home/kc22614/BS312COURSEWORK/ -1 normal_3_2.fastq.gz -2 tumour_3_2.fastq.gz
+fastqc -o /home/kc22614/BS312COURSEWORK/ normal_1_1.fastq.gz tumour_1_1.fastq.gz
+
+tophat -o /home/kc22614/BS312COURSEWORK/tophat_normal3 hg38 normal_3_1.fastq.gz normal_3_2.fastq.gz
+tophat -o /home/kc22614/BS312COURSEWORK/tophat_normal2 hg38 normal_2_1.fastq.gz normal_2_2.fastq.gz
+tophat -o /home/kc22614/BS312COURSEWORK/tophat_tumour2 hg38 tumour_2_1.fastq.gz tumour_2_2.fastq.gz
+tophat -o /home/kc22614/BS312COURSEWORK/tophat_tumour2 hg38 tumour_3_1.fastq.gz tumour_3_2.fastq.gz
+tophat -o /home/kc22614/BS312COURSEWORK/tophat_tumour3 hg38 tumour_3_1.fastq.gz tumour_3_2.fastq.gz
+tophat -o /home/kc22614/BS312COURSEWORK/tophat_tumour2 hg38 tumour_2_1.fastq.gz tumour_2_2.fastq.gz
+
+cufflinks -o /home/kc22614/BS312COURSEWORK/tophat_normal1/cufflinks_mormal1 tophat_normal2/accepted_hits.bam
+cufflinks -o /home/kc22614/BS312COURSEWORK/tophat_normal2/cufflinks_mormal2 tophat_normal2/accepted_hits.bam
+cufflinks -o /home/kc22614/BS312COURSEWORK/tophat_tumour1/cufflinks_tumour1 tophat_normal2 accepted_hits.bam
+cufflinks -o /home/kc22614/BS312COURSEWORK/tophat_tumour2/cufflinks_tumour2 tophat_normal2/accepted_hits.bam
+
+cuffdiff -o /home/kc22614/BS312COURSEWORK/cuffdiff_normal_vs_tumour /storage/st328d/BS312/coursework/hsa_CDS.gtf /home/kc22614/BS312COURSEWORK/tophat_normal1/accepted_hits.bam,/home/kc22614/BS312COURSEWORK/tophat_normal2/accepted_hits.bam,/home/kc22614/BS312COURSEWORK/tophat_normal3/accepted_hits.bam /home/kc22614/BS312COURSEWORK/tophat_tumour1/accepted_hits.bam,/home/kc22614/BS312COURSEWORK/tophat_tumour2/accepted_hits.bam,/home/kc22614/BS312COURSEWORK/tophat_tumour3/accepted_hits.bam
