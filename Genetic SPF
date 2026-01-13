@@ -1,0 +1,106 @@
+library(ggplot2)
+library(ggrepel)
+library(dplyr)
+
+rawVolcano <- read.csv(
+  "M:/RFfolder/volcano.csv",
+  header = TRUE,
+  stringsAsFactors = FALSE
+)
+
+vol <- rawVolcano %>%
+  transmute(
+    gene = gene,
+    log2FC = log2.fold_change,
+    q = q_value
+  )
+
+vol$log2FC <- as.numeric(vol$log2FC)
+vol$q <- as.numeric(vol$q)
+vol$q[vol$q == 0] <- 1e-300
+vol$negLog10q <- -log10(vol$q)
+
+fc_cut <- 1
+q_cut <- 0.05
+
+vol <- vol %>%
+  mutate(
+    status = case_when(
+      q < q_cut & log2FC >= fc_cut  ~ "Up",
+      q < q_cut & log2FC <= -fc_cut ~ "Down",
+      TRUE                          ~ "Neutral"
+    )
+  )
+
+ycap <- 5
+
+ggplot(vol, aes(x = log2FC, y = negLog10q, color = status)) +
+  geom_point(alpha = 0.7) +
+  geom_text_repel(aes(label = gene), size = 3, max.overlaps = 8) +
+  geom_vline(xintercept = c(-fc_cut, fc_cut), linetype = "dashed") +
+  geom_hline(yintercept = -log10(q_cut), linetype = "dashed") +
+  coord_cartesian(ylim = c(0, ycap)) +
+  scale_color_manual(
+    values = c(
+      "Up" = "blue",
+      "Neutral" = "grey",
+      "Down" = "purple"
+    )
+  ) +
+  theme_minimal() +
+  labs(
+    x = "log2 Fold Change",
+    y = "-log10(q-value)",
+    title = "Volcano Plot"
+  )
+
+library(ggplot2)
+library(ggrepel)
+library(dplyr)
+library(readr)
+
+smear3 <- read.csv(
+  "smear3.csv",
+  header = TRUE,
+  stringsAsFactors = FALSE
+)
+
+str(smear3)
+
+smear3 <- smear3 %>% select(-A, -M)
+str(smear3)
+colnames(smear3)
+
+smear3$regulation <- ifelse(
+  smear3$log2fold >= 1, "Up",
+  ifelse(smear3$log2fold <= -1, "Down", "Not_significant")
+)
+
+top_genes <- smear3 %>%
+  filter(regulation %in% c("Up", "Down")) %>%
+  arrange(desc(abs(log2fold))) %>%
+  slice_head(n = 5)
+
+ggplot(smear3, aes(x = mean, y = log2fold, color = regulation)) +
+  geom_point(alpha = 0.6, size = 2) +
+  scale_color_manual(
+    values = c(
+      "Up" = "red",
+      "Down" = "blue",
+      "Not_significant" = "grey"
+    )
+  ) +
+  geom_hline(yintercept = 0, linetype = "dashed") +
+  theme_minimal() +
+  theme(panel.grid = element_blank()) +
+  labs(
+    x = "Mean Expression",
+    y = "Log2 Fold Change",
+    color = "Regulation"
+  ) +
+  geom_text_repel(
+    data = top_genes,
+    aes(label = rownames(top_genes)),
+    size = 3,
+    max.overlaps = 10
+  )
